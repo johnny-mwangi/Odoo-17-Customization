@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="my_notification_menu" inherit_id="portal.side_content">
+        <xpath expr="//a[@href='/my/account']" position="replace">
+            <p/>
+        </xpath>
+        <xpath expr="//div[contains(@class, 'o_my_contact')]" position="replace">
+            <div style="background-color: #eee;">
+                <t t-call="portal.portal_docs_entry">
+                    <t t-set="title">Notifications</t>
+                    <t t-set="url" t-value="'/my/notification'"/>
+<!--                    <t t-set="placeholder_count" t-value="'new_notification'"/>-->
+                    <t t-set="config_card" t-value="True"/>
+                </t>
+            </div>
+        </xpath>
+    </template>
+<!--    Removing the Delete Account Button-->
+    <template id="portal_my_security_inherit" inherit_id="portal.portal_my_security">
+        <xpath expr="//button[@data-bs-target='#portal_deactivate_account_modal']" position="attributes">
+            <attribute name="t-attf-class">d-none</attribute>
+        </xpath>
+    </template>
+    <template id="User_portal.my_notification" name="My Notification">
+        <t t-call="portal.portal_layout">
+            <t t-call="portal.portal_table">
+                <t t-out="user"/>
+                <tbody>
+                    <t t-foreach="my_notification" t-as="notification">
+                        <tr>
+                            <td>
+                                <p>
+                                    <t t-out="notification.notification"/>
+                                </p>
+                            </td>
+                        </tr>
+                    </t>
+                </tbody>
+            </t>
+        </t>
+    </template>
+
+</odoo>

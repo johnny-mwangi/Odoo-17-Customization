@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="my_leave_menu" inherit_id="portal.portal_my_home">
+        <xpath expr="//div[contains(@class, 'o_portal_docs')]" position="before">
+            <div class="o_portal_category row g-2 mt-3">
+                <t t-call="portal.portal_docs_entry">
+                    <t t-set="icon" t-value="'/User_portal/static/src/img/portal-addresses.svg'"/>
+                    <t t-set="title">My Leaves</t>
+                    <t t-set="text">View or Raise Leave Request</t>
+                    <t t-set="url" t-value="'/my/leaves'"/>
+                    <t t-set="config_card" t-value="True"/>
+                </t>
+                <t t-call="portal.portal_docs_entry">
+                    <t t-set="icon" t-value="'/User_portal/static/src/img/pay.svg'"/>
+                    <t t-set="title">My Payslip</t>
+                    <t t-set="text">My Payslip</t>
+                    <t t-set="url" t-value="'/my/payslips'"/>
+                    <t t-set="config_card" t-value="True"/>
+                </t>
+            </div>
+        </xpath>
+    </template>
+
+    <!--    Page Header-->
+    <!--    List Header-->
+    <template id="leave_menu_placeholder" inherit_id="portal.portal_breadcrumbs">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'leave_views'" class="breadcrumb-item">My Leaves</li>
+        </xpath>
+    </template>
+    <!--    Request Form Header-->
+    <template id="my_leave_request" inherit_id="portal.portal_breadcrumbs">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'request_form'" class="breadcrumb-item">Raise A Leave Request</li>
+        </xpath>
+    </template>
+
+    <!--    List view template-->
+    <template id="User_portal.leave_requests_list" name="Leave Requests List">
+        <t t-call="portal.portal_layout">
+            <!--            adding Tiles at the top of the tree-->
+            <div class="row justify-content-center align-items-center" style="background-color: #d3d3d3;">
+                <div class="col-lg-4" style="width: 25%;">
+                    <div class="card mb-4">
+                        <div class="card-body text-center">
+                            <tr>
+                                <t t-if="image">
+                                    <tr>
+                                        <td>
+                                            <img t-att-src="image" alt="avatar"
+                                                 style="width: 40px; height: 40px; border-radius: 100%"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tr>
+                            <t t-if="leaves">
+                                <t t-set="first_leave" t-value="leaves[0]"/>
+                                <tr>
+                                    <td>
+                                        <p class="text-muted mb-1">
+                                            <t t-out="first_leave.employee_id.name"/>
+                                        </p>
+                                    </td>
+                                </tr>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4" style="width: 25%;">
+                    <div class="card mb-4">
+                        <div class="card-body text-center">
+                            <h6>Apply For Leave</h6>
+                        </div>
+                        <a t-attf-href="/my/request">
+                            <div class="d-flex justify-content-center mb-2">
+                                <button type="button" class="btn btn-primary">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                         class="bi bi-plus" viewBox="0 0 16 16">
+                                        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-4" style="width: 25%;">
+                    <div class="card mb-4">
+                        <div class="card-body text-center">
+                            <h6>Leaves Pending Approval</h6>
+                            <br/>
+                            <t t-if="pending_approval is not None">
+                                <tr>
+                                    <td>
+                                        <t t-esc="pending_approval"/>
+                                    </td>
+                                </tr>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4" style="width: 25%;">
+                    <div class="card mb-4">
+                        <div class="card-body text-center">
+                            <h6>Leave Balance</h6>
+                            <br/>
+                            <t t-if="leave_balance_value is not None">
+                                <tr>
+                                    <td>
+                                        <t t-esc="leave_balance_value"/>
+                                    </td>
+                                </tr>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <t t-set="state_labels" t-value="{
+            'draft': 'New',
+            'confirm': 'Pending HOD Approval',
+            'refuse': 'Declined',
+            'validate1': 'Pending HR Approval',
+            'validate': 'Approved'
+        }"/>
+
+            <t t-call="portal.portal_table">
+                <thead>
+                    <tr>
+                        <th>Leave Number</th>
+                        <th>Name</th>
+                        <th>Leave Type</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-foreach="leaves" t-as="leave">
+                        <tr>
+                            <td>
+                                <a t-attf-href="/my/leave/#{leave.id}">
+                                    <t t-out="leave.serial_number"/>
+                                </a>
+                            </td>
+                            <td>
+                                <t t-out="leave.employee_id.name"/>
+                            </td>
+                            <td>
+                                <t t-out="leave.holiday_status_id.name"/>
+                            </td>
+                            <td>
+                                <t t-out="leave.number_of_days_display"/>
+                            </td>
+                            <td>
+                                <t  t-out="state_labels[leave.state]"/>
+                            </td>
+                        </tr>
+                    </t>
+                </tbody>
+            </t>
+        </t>
+    </template>
+    <!--    Form View Template-->
+    <template id="User_portal.leave_requests_form" name="Leave Requests Form" inherit_id="portal.portal_sidebar">
+        <xpath expr="//div[hasclass('o_portal_sidebar')]" position="inside">
+            <t t-if="page_name == 'leave_form'">
+                <section style="background-color: #eee;">
+                    <div class="container py-5">
+                        <div class="row">
+                            <div class="col-lg-4">
+                                <div class="card mb-4">
+                                    <div class="card-body text-center">
+                                        <img t-att-src="image"
+                                             alt="avatar"
+                                             class="rounded-circle img-fluid" style="width: 150px;"/>
+                                        <h5 class="my-3">
+                                            <t t-out="leave_no.serial_number"/>
+                                        </h5>
+                                        <p class="text-muted mb-1">
+                                            <t t-out="leave_no.employee_id.job_title"/>
+                                        </p>
+                                        <p class="text-muted mb-4">
+                                            <t t-out="leave_no.employee_id.department_id.name"/>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-8">
+                                <div class="card mb-4">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-sm-3">
+                                                <p class="mb-0">Employee Name</p>
+                                            </div>
+                                            <div class="col-sm-9">
+                                                <p class="text-muted mb-0">
+                                                    <t t-out="leave_no.employee_id.name"/>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <hr/>
+                                        <div class="row">
+                                            <div class="col-sm-3">
+                                                <p class="mb-0">Department</p>
+                                            </div>
+                                            <div class="col-sm-9">
+                                                <p class="text-muted mb-0">
+                                                    <t t-out="leave_no.employee_id.department_id.name"/>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <hr/>
+                                        <div class="row">
+                                            <div class="col-sm-3">
+                                                <p class="mb-0">Leave Type</p>
+                                            </div>
+                                            <div class="col-sm-9">
+                                                <p class="text-muted mb-0">
+                                                    <t t-out="leave_no.holiday_status_id.name"/>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <hr/>
+                                        <div class="row">
+                                            <div class="col-sm-3">
+                                                <p class="mb-0">Number Of Days</p>
+                                            </div>
+                                            <div class="col-sm-9">
+                                                <p class="text-muted mb-0">
+                                                    <t t-out="leave_no.number_of_days_display"/>
+                                                </p>
+                                            </div>
+                                        </div>
+
+
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </t>
+        </xpath>
+    </template>
+
+    <!--    Raise Leave Request-->
+    <template id="raise_leave_requests_form" name="Leave Requests Form" inherit_id="portal.portal_sidebar">
+        <xpath expr="//div[hasclass('o_portal_sidebar')]" position="inside">
+            <t t-if="page_name == 'request_form'">
+                <div class="alert alert-success" role="alert" t-if="success_msg">
+                    <t t-out="success_msg"/>
+                </div>
+                <t t-foreach="error_list" t-as="error">
+                    <div class="alert alert-danger" role="alert">
+                        <t t-out="error"/>
+                    </div>
+                </t>
+
+                <form method="post">
+                    <div class="form-group row">
+                        <lable class="col-sm-2 col-form-label" for="employee_id">Employee Name</lable>
+                        <div class="col-sm-10">
+
+                            <select name="employee_id" id="employee_id" class="form-control" required="1">
+                                <t t-foreach="employee_ids" t-as="employee_name">
+                                    <option t-att-value="employee_ids.id">
+                                        <t t-out="employee_ids.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+
+                    </div>
+                    <br/>
+                    <div class="form-group row">
+                        <lable class="col-sm-2 col-form-label" for="leave_type">Leave Type</lable>
+                        <div class="col-sm-10">
+                            <select name="leave_type" id="leave_type" class="form-control" required="1">
+                                <option/>
+                                <t t-foreach="types" t-as="type">
+                                    <option t-att-value="type.id">
+                                        <t t-out="type.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+                    </div>
+                    <br/>
+
+                    <div class="form-group row">
+                        <lable class="col-sm-2 col-form-label" for="from">From</lable>
+                        <div class="col-sm-10">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="date" name="from" id="from" class="form-control" required="1"/>
+                        </div>
+                    </div>
+                    <br/>
+
+                    <div class="form-group row">
+                        <lable class="col-sm-2 col-form-label" for="to">To</lable>
+                        <div class="col-sm-10">
+                            <input type="date" name="to" id="to" class="form-control" required="1"/>
+                        </div>
+                    </div>
+                    <br/>
+                    <div class="form-group row">
+                        <lable class="col-sm-2 col-form-label" for="purpose">Description</lable>
+                        <div class="col-sm-10">
+                            <input type="char" name="purpose" id="purpose" class="form-control"/>
+                        </div>
+                    </div>
+                    <br/>
+
+                    <div class="form-group row">
+                        <lable class="col-sm-2 col-form-label" for="taking_over">Employee Taking Over</lable>
+                        <div class="col-sm-10">
+                            <select name="taking_over" id="taking_over" class="form-control" required="1">
+                                <option/>
+                                <t t-foreach="takings" t-as="taking">
+                                    <option t-att-value="taking.id">
+                                        <t t-out="taking.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+                    </div>
+                    <br/>
+                    <div class="form-group row">
+                        <lable class="col-sm-2 col-form-label" for="attachment">Attachment</lable>
+                        <div class="col-sm-10">
+                            <input type="file" name="attachment" id="attachment" class="form-control"/>
+                        </div>
+                    </div>
+                    <div class="from-group row">
+                        <div class="col-sm-10">
+                            <button type="submit" class="btn btn-primary">Submit Request</button>
+                        </div>
+                    </div>
+                </form>
+            </t>
+        </xpath>
+
+    </template>
+</odoo>

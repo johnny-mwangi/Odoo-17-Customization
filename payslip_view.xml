@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!--    Page Header-->
+    <!--    List Header-->
+    <template id="payslip_menu_placeholder" inherit_id="portal.portal_breadcrumbs">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'payslip_ids'" class="breadcrumb-item">My Payslips</li>
+        </xpath>
+    </template>
+    <template id="payslip_menu_placeholder" inherit_id="portal.portal_breadcrumbs">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'slip_form'" class="breadcrumb-item">Print My Payslips</li>
+        </xpath>
+    </template>
+
+    <!--    List view template-->
+    <template id="User_portal.payslip_list_view" name="Payslip List View">
+        <t t-call="portal.portal_layout">
+            <t t-call="portal.portal_table">
+                <thead>
+                    <tr>
+                        <th>Payslip Number</th>
+                        <th>Employee Name</th>
+                        <th>Period</th>
+                        <th>Gross Wage</th>
+                        <th>Net Wage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-foreach="payslips" t-as="payslip">
+                        <tr>
+                            <td>
+                                <a t-attf-href="/my/payslip/document/#{payslip.id}">
+                                    <t t-out="payslip.number"/>
+                                </a>
+                            </td>
+                            <td>
+                                <t t-out="payslip.employee_id.name"/>
+                            </td>
+                            <td>
+                                <t t-out="payslip.date_from"/>
+                                -
+                                <t t-out="payslip.date_to"/>
+                            </td>
+                            <td>
+                                <t t-out="payslip.gross_wage"/>
+                            </td>
+                            <td>
+                                <t t-out="payslip.net_wage"/>
+                            </td>
+                        </tr>
+                    </t>
+                </tbody>
+            </t>
+        </t>
+    </template>
+
+    <!--    Form View Template-->
+    <template id="User_portal.payslip_to_print" name="My Payslip" inherit_id="portal.portal_sidebar">
+        <xpath expr="//div[hasclass('o_portal_sidebar')]" position="inside">
+            <t t-if="page_name == 'slip_form'">
+                <button type="button">
+                    <a t-attf-href="/my/payslip/print/{{slip_number.id}}" class="fa fa-download">Download</a>
+                </button>
+                <form style="background-color: #eee; margin-bottom: 50px;">
+                    <h4 style="margin-top: 50px; margin-left: 30px;">Salary slip -<t
+                            t-out="slip_number.employee_id.name"/>-<t
+                            t-out="slip_number.date_from"/>-
+                        <t t-out="slip_number.date_to"/>
+                    </h4>
+                    <br/>
+                    <table style="margin-left: 30px; width:60%;">
+                        <tr>
+                            <th style="border: 1px solid #000;">Employee</th>
+                            <th style="border: 1px solid #000;">Company</th>
+                            <th style="border: 1px solid #000;">Designation</th>
+                            <th style="border: 1px solid #000;">Pay period</th>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #000;">
+                                <t t-out="slip_number.employee_id.name"/>
+                            </td>
+                            <td style="border: 1px solid #000;">
+                                <t t-out="slip_number.company_id.name"/>
+                            </td>
+                            <td style="border: 1px solid #000;">
+                                <t t-out="slip_number.employee_id.job_title"/>
+                            </td>
+                            <td style="border: 1px solid #000;">
+                                <t t-out="slip_number.date_from"/>-
+                                <t t-out="slip_number.date_to"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th style="border: 1px solid #000;">Email</th>
+                            <th style="border: 1px solid #000;">Phone Number</th>
+                            <th style="border: 1px solid #000;">Department</th>
+                            <th style="border: 1px solid #000;">Working Schedule</th>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #000;">
+                                <t t-out="slip_number.employee_id.work_email"/>
+                            </td>
+                            <td style="border: 1px solid #000;">
+                                <t t-out="slip_number.employee_id.work_phone"/>
+                            </td>
+                            <td style="border: 1px solid #000;">
+                                <t t-out="slip_number.employee_id.department_id.name"/>
+                            </td>
+                            <td style="border: 1px solid #000;">
+                                <t t-out="slip_number.employee_id.resource_calendar_id.full_time_required_hours"/>
+                            </td>
+                        </tr>
+                    </table>
+                    <table style="margin-left: 30px; width:60%;">
+                        <tr>
+                            <th style="border: 1px solid #000;">Name</th>
+                            <th style="border: 1px solid #000;">Number of Hours</th>
+                            <th style="border: 1px solid #000;">Number of Days</th>
+                            <th style="border: 1px solid #000;">Amount</th>
+                        </tr>
+                        <tbody>
+                            <t t-foreach="slip_number.line_ids" t-as="slip">
+                                <tr>
+                                    <td style="border: 1px solid #000;">
+                                        <t t-out="slip.name"/>
+                                    </td>
+                                    <td style="border: 1px solid #000;">
+                                        <!--                                        <t t-out="slip.serial_number"/>-->
+                                    </td>
+                                    <td style="border: 1px solid #000;">
+                                        <!--                                        <t t-out="slip.serial_number"/>-->
+                                    </td>
+                                    <td style="border: 1px solid #000;">
+                                        <t t-out="slip.total"/>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <br/>
+                </form>
+            </t>
+        </xpath>
+    </template>
+
+</odoo>
